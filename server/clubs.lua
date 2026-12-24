@@ -134,7 +134,8 @@ local function atDoor(src, key)
     if not d or not club or core:IsDead(src) ~= false then return nil, 'err_generic' end
     if cuffed(src) then return nil, 'err_cuffed' end
     if GetPlayerRoutingBucket(src) ~= 0 or GetVehiclePedIsIn(ped, false) ~= 0 then return nil, 'err_generic' end
-    if #(GetEntityCoords(ped) - vector3(club.out.x, club.out.y, club.out.z + 1.0)) > C.DoorDistance + 3.0 then return nil, 'err_club_far' end
+    local pos, npc = GetEntityCoords(ped), club.npc or club.out -- at the door or at the doorman
+    if math.min(#(pos - vector3(club.out.x, club.out.y, club.out.z + 1.0)), #(pos - vector3(npc.x, npc.y, npc.z + 1.0))) > C.DoorDistance + 3.0 then return nil, 'err_club_far' end
     return club, owned[key], d
 end
 local function free(src, c, d)

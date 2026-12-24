@@ -26,6 +26,8 @@ All ten buildings share the one nightclub interior of the game. Every club is it
 | `downtown` | Downtown Vinewood | 520,000 |
 | `vespucci` | Vespucci Canals | 460,000 |
 
+**NPCs** (`Config.Clubs.Npc`): a doorman stands at every club and opens the page for buying and going in; posters are put up there too. In the office stands a manager who opens the owner's page for the team. `Door` and `Office` are ped models, `false` for none. Places: `npc` of each club and `manager` in `shared/clubs.lua`. Without a doorman (switched off, or the model is missing) the door itself is the target. Without rsg-target, press E at the door and at the desk.
+
 **Earnings** every `Trade.Minutes`, while open and the server runs: price paid x `Share` x (`AtZero` to `AtFull` by popularity), plus 15 percent per equipment level, times 1.15 with a booked DJ. With the defaults a club for 380,000 earns 38 to 197 per 10 minutes before upgrades. Raise `Share` for faster money. The safe holds `SafeSize`.
 
 **Popularity** goes from 0 to 100 and starts at 30.
@@ -207,7 +209,7 @@ None of this has been confirmed in the game yet.
 - Dancing: the bar at the bottom, the marks on the beat, and whether partners stand right in all ten paired dances.
 - The four places: whether the DJ stands behind the decks, whether the game's own music there stops, and how far the speakers reach.
 - Use decks that are already here: whether the arrows show and the booth snaps to the decks.
-- Nightclubs: the ten doors, the spot inside the door, the desk and safe upstairs, both bars, where the barmen, the doorman and the troublemaker stand, whether the booked DJs stand behind the decks and move well, signs, interiors, light sets and dry ice, the posters on the buildings, and that the interior looks normal again afterwards.
+- Nightclubs: the ten doormen (on the ground, not in a wall, looking at the street) and the manager in the office, the ten doors, the spot inside the door, the desk and safe upstairs, both bars, where the barmen, the doorman and the troublemaker stand, whether the booked DJs stand behind the decks and move well, signs, interiors, light sets and dry ice, the posters on the buildings, and that the interior looks normal again afterwards.
 - Free camera keys, sound behind walls, the blip, and frames per second with a full stage.
 
 ## Support

@@ -8,6 +8,8 @@ local blips, doors = {}, {}
 local here              -- the club this player is in: what the server sent as the scene
 local last, moving      -- the club whose door leads back; true while the player is being moved
 local zones, peds = {}, {}
+local targeted = {}     -- [name of a ped] = the ped rsg-target knows
+local remove, spawn     -- further down
 local before            -- parts of the interior as they were before we changed them
 local poster, posterBlip
 local current           -- the club the open page is about
@@ -73,14 +75,38 @@ local function knock(key)
     W.show('clubdoor', { action = 'clubdoor', club = res })
 end
 
+-- What can be chosen at a door, at the doorman or, without him, at the door itself.
+local function doorOptions(key)
+    return {
+        { name = 'club_door', label = L('club_door'), icon = 'fa-solid fa-door-open', distance = C.DoorDistance, canInteract = function() return not here and not W.busy end, onSelect = function() CreateThread(function() knock(key) end) end },
+        { name = 'club_poster', label = L('poster_put'), icon = 'fa-solid fa-scroll', distance = C.DoorDistance, canInteract = function() return poster ~= nil and poster.stop == key and not W.busy end, onSelect = function() CreateThread(function() W.poster() end) end },
+    }
+end
+local function targetPed(name, options) -- once for every ped, and again after a restart of rsg-target
+    local ped = peds[name] and peds[name][1]
+    if not ped or targeted[name] == ped or not useTarget() then return end
+    targeted[name] = ped
+    exports['rsg-target']:addLocalEntity(ped, options())
+end
+local function doorman(key, pos)
+    local name, at = 'door_' .. key, Clubs[key].npc
+    if not C.Npc or not C.Npc.Door or not at then return end
+    local near, ped = #(pos - ground(at)) < C.Npc.Range, peds[name] and peds[name][1]
+    if ped and (not near or not DoesEntityExist(ped)) then remove(name) ped = nil end
+    if near and not ped then
+        ped = spawn(name, C.Npc.Door, at)
+        if ped then TaskStartScenarioInPlace(ped, 'WORLD_HUMAN_GUARD_STAND', 0, false) end
+    end
+    targetPed(name, function() return doorOptions(key) end)
+end
 local function addDoors()
-    if not useTarget() then return end
+    local target = useTarget()
     for _, key in ipairs(Clubs.order) do
-        if not doors[key] then
-            doors[key] = exports['rsg-target']:addSphereZone({ coords = ground(Clubs[key].out), radius = 1.6, name = 'rsg-nightclubs:door_' .. key, options = {
-                { name = 'club_door', label = L('club_door'), icon = 'fa-solid fa-door-open', distance = C.DoorDistance, canInteract = function() return not here and not W.busy end, onSelect = function() CreateThread(function() knock(key) end) end },
-                { name = 'club_poster', label = L('poster_put'), icon = 'fa-solid fa-scroll', distance = C.DoorDistance, canInteract = function() return poster ~= nil and poster.stop == key and not W.busy end, onSelect = function() CreateThread(function() W.poster() end) end },
-            } })
+        if peds['door_' .. key] then -- the doorman takes the place of the door
+            if doors[key] and target then exports['rsg-target']:removeZone(doors[key]) end
+            doors[key] = nil
+        elseif target and not doors[key] then
+            doors[key] = exports['rsg-target']:addSphereZone({ coords = ground(Clubs[key].out), radius = 1.6, name = 'rsg-nightclubs:door_' .. key, options = doorOptions(key) })
         end
     end
 end
@@ -188,11 +214,11 @@ local RESIDENTS = { -- models, dictionary and clips as the game's own nightclub 
 }
 local TROUBLE = { 'a_m_y_clubcust_01', 'a_m_y_clubcust_02', 'a_m_y_clubcust_03' }
 
-local function remove(name)
+function remove(name)
     for _, p in ipairs(peds[name] or {}) do if DoesEntityExist(p) then DeleteEntity(p) end end
-    peds[name] = nil
+    peds[name], targeted[name] = nil, nil
 end
-local function spawn(name, model, at)
+function spawn(name, model, at)
     local club, hash = here, loadModel(model)
     if not hash or here ~= club then return end
     local ped = CreatePed(4, hash, at.x, at.y, at.z + 1.0, at.w, false, false)
@@ -214,6 +240,15 @@ local function loop(ped, dict, clip) if ped and loadDict(dict) then TaskPlayAnim
 
 local function staff()
     for i, b in ipairs(Clubs.barmen) do if not peds['bar' .. i] then loop(spawn('bar' .. i, b[1], b[2]), BAR, 'idle_a_bartender') end end
+    if C.Npc and C.Npc.Office then
+        if here and not peds.manager then
+            local ped = spawn('manager', C.Npc.Office, Clubs.manager)
+            if ped then TaskStartScenarioInPlace(ped, 'WORLD_HUMAN_GUARD_STAND', 0, false) end
+        end
+        targetPed('manager', function()
+            return { { name = 'club_panel', label = L('club_manage'), icon = 'fa-solid fa-briefcase', distance = 3.0, canInteract = function() return here ~= nil and here.role ~= nil and not W.busy end, onSelect = function() CreateThread(W.clubPanel) end } }
+        end)
+    end
     if here and here.open and not peds.cashier then
         local ped = spawn('cashier', 's_m_m_bouncer_01', Clubs.cashier)
         if ped then TaskStartScenarioInPlace(ped, 'WORLD_HUMAN_GUARD_STAND', 0, false) end
@@ -385,6 +420,8 @@ local function openPanel()
     W.show('club', { action = 'club', club = res })
 end
 
+W.clubPanel = openPanel
+
 local function addZones()
     if not here or not useTarget() then return end
     zone('leave', Clubs.door, 1.6, { { name = 'club_leave', label = L('club_out'), icon = 'fa-solid fa-door-open', distance = 3.0, onSelect = function() CreateThread(goOut) end } })
@@ -491,7 +528,16 @@ end)
 RegisterNetEvent('rsg-nightclubs:client:clubGone', reset) -- somewhere else already
 RegisterCommand(C.LeaveCommand, function() if here then CreateThread(goOut) end end, false)
 
----------------------------------------------------------------- the doors, without rsg-target
+---------------------------------------------------------------- the doormen, and the doors without rsg-target
+CreateThread(function()
+    while true do
+        local pos = GetEntityCoords(PlayerPedId())
+        for _, key in ipairs(Clubs.order) do
+            if here or moving then remove('door_' .. key) else doorman(key, pos) end
+        end
+        Wait(1000)
+    end
+end)
 CreateThread(function()
     while true do
         local pause = 900
@@ -512,7 +558,7 @@ CreateThread(function()
         Wait(pause)
     end
 end)
-AddEventHandler('onClientResourceStop', function(res) if res == 'rsg-target' then doors, zones = {}, {} end end)
+AddEventHandler('onClientResourceStop', function(res) if res == 'rsg-target' then doors, zones, targeted = {}, {}, {} end end)
 
 ---------------------------------------------------------------- the pages
 local ASK = { club_open = 'club', club_fee = 'club', club_withdraw = 'club', club_book = 'club', club_upgrade = 'club', club_look = 'club', club_hire = 'club', club_fire = 'club', club_eject = 'club',
@@ -547,6 +593,7 @@ AddEventHandler('onResourceStop', function(res)
         DoScreenFadeIn(0)
     end
     sober()
+    for name in pairs(peds) do remove(name) end
     if GetResourceState('rsg-target') == 'started' then for _, z in pairs(doors) do exports['rsg-target']:removeZone(z) end end
     for _, b in pairs(blips) do RemoveBlip(b) end
     if posterBlip then RemoveBlip(posterBlip) end

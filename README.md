@@ -7,8 +7,8 @@ Nightclubs that players own and run, and DJ stations anywhere. Ten buildings of 
 Staff can also build a stage in the game with a booth, speakers, screens, lights, lasers, smoke and fire. Players take the decks, and everybody nearby hears the same song at the same moment. A crowd dances along, and so can players.
 
 ## Your own nightclub
-- **Buy**: the ten nightclub buildings are on the map. Go to a door, choose Nightclub and buy it from your bank account (340,000 to 520,000). One club per character.
-- **Office**: upstairs in the club, at the desk or the safe, is everything you need: open and close, entry price, safe, DJs, looks, upgrades, team, guests and history.
+- **Buy**: the ten nightclub buildings are on the map. Target the doorman at the entrance (Left Alt), choose Nightclub and buy it from your bank account (340,000 to 520,000). One club per character.
+- **Office**: upstairs in the club, at the manager, the desk or the safe, is everything you need: open and close, entry price, safe, DJs, looks, upgrades, team, guests and history.
 - **Money**: an open club earns money for its safe every 10 minutes, also while you are away. More popularity means more money. Entry and drinks go into the safe too. Empty it before it is full.
 - **Popularity** falls slowly by itself. It rises with guests, a booked DJ, players at the decks with guests listening, posters, and by throwing out troublemakers.
 - **DJs**: book Solomun, Tale Of Us, Dixon or The Black Madonna for 2 hours. They stand at the decks and play their own mixes. The owner, managers and hired DJs can play themselves with everything a DJ station has.
