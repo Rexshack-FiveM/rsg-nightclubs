@@ -8,6 +8,7 @@ Config.Clubs = {
     DoorDistance = 2.5,
     ReleaseCommand = 'clubrelease', -- staff: puts a club up for sale again without paying the owner
     LeaveCommand = 'clubleave',     -- everybody: out of the club, when the door does not work
+    LeaveSeconds = 10,              -- how long to stand still for it away from the door
     Blip = { sprite = 614, scale = 0.75, mine = 5, forSale = 3, other = 27 }, -- false for none
     FreeJobs = { police = true, ambulance = true }, -- never pay at the door and may come in when it is closed
     MaxFee = 250,            -- most an owner can ask at the door

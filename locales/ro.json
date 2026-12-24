@@ -428,5 +428,8 @@
   "err_drunk": "Ai băut destul deocamdată.",
   "err_run": "Pui deja afișe.",
   "err_posters": "Afișele noi sunt gata în %s minute.",
-  "err_inside": "Nu aici. Ieși mai întâi afară."
+  "err_inside": "Nu aici. Ieși mai întâi afară.",
+  "err_cuffed": "Nu poți face asta cu cătușe.",
+  "club_leave_wait": "Stai nemișcat %s secunde și vei fi dus afară. La ușă poți ieși imediat.",
+  "club_leave_moved": "Nu ai stat nemișcat. Încearcă din nou sau folosește ușa."
 }

@@ -428,5 +428,8 @@
   "err_drunk": "Je hebt voorlopig genoeg gehad.",
   "err_run": "Je bent al posters aan het ophangen.",
   "err_posters": "Over %s minuten zijn er nieuwe posters.",
-  "err_inside": "Niet hierbinnen. Ga eerst naar buiten."
+  "err_inside": "Niet hierbinnen. Ga eerst naar buiten.",
+  "err_cuffed": "Dat kan niet met handboeien om.",
+  "club_leave_wait": "Sta %s seconden stil, dan word je naar buiten gebracht. Bij de deur kun je meteen weg.",
+  "club_leave_moved": "Je stond niet stil. Probeer het opnieuw of gebruik de deur."
 }

@@ -428,5 +428,8 @@
   "err_drunk": "Tu as assez bu pour le moment.",
   "err_run": "Tu es déjà en train de coller des affiches.",
   "err_posters": "De nouvelles affiches seront prêtes dans %s minutes.",
-  "err_inside": "Pas ici. Sors d'abord."
+  "err_inside": "Pas ici. Sors d'abord.",
+  "err_cuffed": "Tu ne peux pas faire ça avec des menottes.",
+  "club_leave_wait": "Reste immobile pendant %s secondes et tu seras conduit dehors. À la porte, tu peux sortir tout de suite.",
+  "club_leave_moved": "Tu n'es pas resté immobile. Réessaie ou utilise la porte."
 }

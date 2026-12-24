@@ -428,5 +428,8 @@
   "err_drunk": "Ya has bebido bastante por ahora.",
   "err_run": "Ya estás poniendo carteles.",
   "err_posters": "Habrá carteles nuevos en %s minutos.",
-  "err_inside": "Aquí dentro no. Sal primero."
+  "err_inside": "Aquí dentro no. Sal primero.",
+  "err_cuffed": "No puedes hacer eso con las esposas puestas.",
+  "club_leave_wait": "Quédate quieto %s segundos y saldrás a la calle. En la puerta puedes salir al momento.",
+  "club_leave_moved": "No te has quedado quieto. Inténtalo otra vez o usa la puerta."
 }

@@ -18,7 +18,7 @@ Staff can also build a stage in the game with a booth, speakers, screens, lights
 - **Posters**: the team puts up posters at five other nightclubs for popularity. Staff are paid for it from the safe.
 - **Trouble**: while somebody of the team is inside, a customer makes trouble now and then. Go there and throw them out.
 - **Guests** pay at the door, dance, order drinks at two bars and hear the DJ. The crowd is as big as the club is popular.
-- `/clubleave` takes you outside if the door does not work.
+- `/clubleave` takes you outside if the door does not work. Away from the door you have to stand still for 10 seconds first.
 
 ## For players at a DJ station
 - Aim at a booth with rsg-target (Left Alt) and choose the DJ desk. Without rsg-target, press **E** at the booth.

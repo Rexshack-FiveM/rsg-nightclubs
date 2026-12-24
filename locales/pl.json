@@ -428,5 +428,8 @@
   "err_drunk": "Na razie masz dość.",
   "err_run": "Już wieszasz plakaty.",
   "err_posters": "Nowe plakaty będą gotowe za %s min.",
-  "err_inside": "Nie tutaj. Najpierw wyjdź na zewnątrz."
+  "err_inside": "Nie tutaj. Najpierw wyjdź na zewnątrz.",
+  "err_cuffed": "Nie możesz tego zrobić w kajdankach.",
+  "club_leave_wait": "Stój w miejscu przez %s sekund, a znajdziesz się na zewnątrz. Przy drzwiach możesz wyjść od razu.",
+  "club_leave_moved": "Ruszyłeś się z miejsca. Spróbuj ponownie albo użyj drzwi."
 }

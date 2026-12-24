@@ -144,7 +144,7 @@ The same applies to YouTube: listeners connect to YouTube.
 | `/djstop`, `/djstop all` | `rsg.admin`, `rsg.mod` | Stop the closest station or all of them. The console can use `djstop all` |
 | `/music` | Everybody | Own volume, videos, lights, crowd |
 | `/clubrelease`, `/clubrelease mesa` | `rsg.admin`, console | List the owned nightclubs, or put one up for sale again without paying the owner. The safe is lost |
-| `/clubleave` | Everybody | Out of a nightclub |
+| `/clubleave` | Everybody | Out of a nightclub. At the door at once, elsewhere after standing still for `Config.Clubs.LeaveSeconds` |
 | `/dance`, `/dance 12` | Everybody | Dance or stop, or ask player 12 to dance along |
 
 ## Exports
@@ -177,9 +177,11 @@ The tables keep the names from when this resource was called rsg-dj, so existing
 - Every request checks the character, the distance and the permission on the server. The creator checks the permission on every request, and every value it sends.
 - Players' games get no permissions or citizen IDs of a station.
 - A song must come from the server's files, YouTube or an allowed host.
-- The length, end or failure of a song reported by the DJ or by whoever added it counts at once. Otherwise two listeners have to say the same.
+- The length, end or failure of a song reported by the DJ or by whoever added it counts at once. Otherwise two listeners have to say the same. A reported length is only remembered for later when two players report the same one.
+- Searching YouTube uses the server's daily allowance. Only players who may play, or who can ask a DJ at the decks for a song, can search there.
 - The YouTube key stays on the server.
 - Nightclubs: every action needs the role, the right club and a place near the desk, bar, door or troublemaker. Prices come from the server, and nobody pays more at a door than what the page showed. Poster runs that are faster than `MaxSpeed` are refused and reported to rsg-anticheat.
+- Handcuffs: a player in cuffs cannot go in or out, buy drinks, use the office or be thrown out. When somebody with a job from `FreeJobs` leaves, players in cuffs within 5 metres come along.
 
 ## Discord log
 Channel `dj` (`set rsg_webhook_dj`).

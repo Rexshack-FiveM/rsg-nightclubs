@@ -10,6 +10,7 @@ local buying = {}   -- [club or character] = true while a sale runs
 local visits = {}   -- [club .. character] = time from which a visit counts again
 local runs = {}     -- [player] = { club, cid, stops, n, at, till }: putting up posters
 local drinks = {}   -- [character] = times at which each drink has worn off
+local leaving = {}  -- [player] = { at, pos }: used the command away from the door and has to stand still
 local T = C.Trade
 
 local function station(key) return 'club_' .. key end
@@ -47,6 +48,7 @@ local function income(c)
     if booked(c) then base = base * C.Residents.Income end
     return math.max(1, math.floor(Economy.Price('fare', math.max(1, math.floor(base + 0.5)))))
 end
+local function ground(v) return vector3(v.x, v.y, v.z + 1.0) end
 local function people(key) -- players in a club
     local list = {}
     for src, at in pairs(inside) do if at.club == key then list[#list + 1] = src end end
@@ -110,7 +112,7 @@ end
 local function leave(src)
     local at = inside[src]
     if not at then return false end
-    inside[src] = nil
+    inside[src], leaving[src] = nil, nil
     grace(src)
     restore(src, at.club)
     TriggerClientEvent('rsg-nightclubs:client:clubLeave', src, at.club)
@@ -120,15 +122,17 @@ end
 local function clear(src)
     local at = inside[src]
     if not at then return end
-    inside[src] = nil
+    inside[src], leaving[src] = nil, nil
     restore(src, at.club)
     TriggerClientEvent('rsg-nightclubs:client:clubGone', src)
 end
 
+local function cuffed(src) return Player(src).state.rsg_cuffed and true or false end
 -- A living character on foot at the door of a club. Returns the club, its record and the player's data, or nil and an error.
 local function atDoor(src, key)
     local d, club, ped = core:GetPlayerData(src), def(key), GetPlayerPed(src)
-    if not d or not club or core:IsDead(src) ~= false or Player(src).state.rsg_cuffed then return nil, 'err_generic' end
+    if not d or not club or core:IsDead(src) ~= false then return nil, 'err_generic' end
+    if cuffed(src) then return nil, 'err_cuffed' end
     if GetPlayerRoutingBucket(src) ~= 0 or GetVehiclePedIsIn(ped, false) ~= 0 then return nil, 'err_generic' end
     if #(GetEntityCoords(ped) - vector3(club.out.x, club.out.y, club.out.z + 1.0)) > C.DoorDistance + 3.0 then return nil, 'err_club_far' end
     return club, owned[key], d
@@ -163,7 +167,7 @@ end)
 DJ.callback('club_enter', function(src, key, fee)
     local club, c, d = atDoor(src, key)
     if not club then return fail(c) end
-    if not c then return fail('err_generic') end
+    if not c or inside[src] then return fail('err_generic') end -- nobody pays without getting in
     local team, duty = free(src, c, d)
     if not team and not duty then
         if not c.open then return fail('err_closed') end
@@ -187,8 +191,28 @@ DJ.callback('club_enter', function(src, key, fee)
     end
     return enter(src, key) and { ok = true } or fail('err_generic')
 end)
-DJ.callback('club_leave', function(src)
-    if core:IsDead(src) ~= false then return fail('err_generic') end
+-- At the door at once. The command also works anywhere else, but only for somebody who stands still for a while, so it is no way out of a fight.
+-- again: the player waited and asks for the second time.
+DJ.callback('club_leave', function(src, again)
+    local at = inside[src]
+    if not at or core:IsDead(src) ~= false then return fail('err_generic') end
+    if cuffed(src) then return fail('err_cuffed') end
+    local pos, door = GetEntityCoords(GetPlayerPed(src)), ground(Clubs.door)
+    if #(pos - door) > 6.0 and pos.z > door.z - 25.0 then -- far below: fell through the floor
+        local first, now = leaving[src], GetGameTimer()
+        if again ~= true or not first then
+            leaving[src] = { at = now, pos = pos }
+            return { ok = true, wait = C.LeaveSeconds }
+        end
+        leaving[src] = nil
+        if #(pos - first.pos) > 1.0 or now - first.at < C.LeaveSeconds * 1000 then return fail('club_leave_moved') end
+    end
+    local job = core:GetJob(src)
+    if job and C.FreeJobs[job.name] then -- whoever is cuffed and next to an officer comes along
+        for _, other in ipairs(people(at.club)) do
+            if other ~= src and cuffed(other) and #(GetEntityCoords(GetPlayerPed(other)) - pos) < 5.0 then leave(other) end
+        end
+    end
     return leave(src) and { ok = true } or fail('err_generic')
 end)
 
@@ -299,6 +323,7 @@ local function office(name, roles, fn, anywhere)
         local at, d = inside[src], core:GetPlayerData(src)
         local c = at and owned[at.club]
         if not c or not d or core:IsDead(src) ~= false or GetPlayerRoutingBucket(src) ~= Clubs[at.club].world then return fail('err_generic') end
+        if cuffed(src) then return fail('err_cuffed') end
         if not roles[role(c, d.citizenid) or ''] then return fail('err_club_role') end
         if not anywhere and #(GetEntityCoords(GetPlayerPed(src)) - Clubs.desk) > Clubs.office then return fail('err_club_far') end
         return fn(src, c, at.club, d, ...)
@@ -425,7 +450,7 @@ office('club_eject', DOOR, function(src, c, key, _, target)
     if not cid or role(c, cid) then return fail('err_nobody') end
     local job = core:GetJob(target)
     if job and C.FreeJobs[job.name] then return fail('err_duty') end
-    if core:IsDead(target) ~= false then return fail('err_nobody') end
+    if core:IsDead(target) ~= false or cuffed(target) then return fail('err_nobody') end -- the police take somebody in cuffs out
     banned[key] = banned[key] or {}
     banned[key][cid] = os.time() + C.BanMinutes * 60
     local name = DJ.name(target)
@@ -461,6 +486,7 @@ DJ.callback('club_drink', function(src, kind)
     local at, d, drink = inside[src], core:GetPlayerData(src), type(kind) == 'string' and kind ~= 'order' and C.Drinks[kind]
     local c = at and owned[at.club]
     if not c or not d or type(drink) ~= 'table' or not drink.price or core:IsDead(src) ~= false then return fail('err_generic') end
+    if cuffed(src) then return fail('err_cuffed') end
     if not c.open then return fail('err_closed') end
     local pos, near = GetEntityCoords(GetPlayerPed(src)), false
     for _, bar in ipairs(Clubs.bars) do if #(pos - vector3(bar.x, bar.y, bar.z + 1.0)) < 5.0 then near = true end end
@@ -660,7 +686,7 @@ end
 AddEventHandler('rsg-core:server:respawned', clear)
 AddEventHandler('rsg-core:server:playerLoaded', function(src) if DJ.ready then sync(src) end end)
 AddEventHandler('rsg-core:server:playerUnloaded', function(src) endRun(src) clear(src) end)
-AddEventHandler('playerDropped', function() inside[source], runs[source] = nil, nil end)
+AddEventHandler('playerDropped', function() inside[source], runs[source], leaving[source] = nil, nil, nil end)
 AddEventHandler('rsg-core:server:characterDeleted', function(cid)
     for key, c in pairs(owned) do
         if c.owner == cid then CreateThread(function() release(key) end) else c.staff[cid] = nil end

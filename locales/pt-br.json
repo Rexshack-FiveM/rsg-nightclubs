@@ -428,5 +428,8 @@
   "err_drunk": "Você já bebeu o bastante por enquanto.",
   "err_run": "Você já está colando cartazes.",
   "err_posters": "Novos cartazes ficam prontos em %s minutos.",
-  "err_inside": "Aqui dentro não. Saia primeiro."
+  "err_inside": "Aqui dentro não. Saia primeiro.",
+  "err_cuffed": "Você não pode fazer isso algemado.",
+  "club_leave_wait": "Fique parado por %s segundos e você será levado para fora. Na porta você sai na hora.",
+  "club_leave_moved": "Você não ficou parado. Tente de novo ou use a porta."
 }

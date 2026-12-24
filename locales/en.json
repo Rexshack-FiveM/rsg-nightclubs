@@ -428,5 +428,8 @@
   "err_drunk": "You have had enough for now.",
   "err_run": "You are already putting up posters.",
   "err_posters": "New posters are ready in %s minutes.",
-  "err_inside": "Not in here. Go outside first."
+  "err_inside": "Not in here. Go outside first.",
+  "err_cuffed": "You cannot do that in handcuffs.",
+  "club_leave_wait": "Stand still for %s seconds, then you are taken outside. At the door you can leave at once.",
+  "club_leave_moved": "You did not stand still. Try again, or use the door."
 }

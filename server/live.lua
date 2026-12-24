@@ -52,7 +52,7 @@ local function token() nextToken = nextToken + 1 return nextToken end
 
 local function play(id, song)
     local st, s = state(id)
-    st.now, st.pausedAt, st.start, st.failed = song, nil, GetGameTimer(), {}
+    st.now, st.pausedAt, st.start, st.failed, st.lengths, st.known = song, nil, GetGameTimer(), {}, nil, nil
     if song and not song.auto then
         Songs.played(song)
         DJ.log(Config.LogSongs, 'song', { src = song.src and core:GetCitizenId(song.src) == song.cid and song.src or nil, title = 'Song put on', level = 'info', fields = { { name = 'Station', value = s.label }, { name = 'Song', value = song.title },
@@ -235,7 +235,11 @@ control('sound', function(_, id, _, name)
     TriggerClientEvent('rsg-nightclubs:client:sound', -1, id, name)
 end)
 DJ.callback('search', function(src, where, text)
-    if not watching[src] then return DJ.fail('err_far') end
+    local id = watching[src]
+    local s = id and DJ.stations[id]
+    if not s then return DJ.fail('err_far') end
+    -- Every YouTube search costs a part of the day's allowance: only for whoever can put a song on or ask for one.
+    if where == 'youtube' and not DJ.mayPlay(src, s) and not (s.requests and live[id] and live[id].dj) then return DJ.fail('err_access') end
     return Songs.search(src, where, text)
 end)
 DJ.callback('popular', function(src)
@@ -284,15 +288,33 @@ local function believed(st, s, src, what)
     return votes >= math.min(2, listeners)
 end
 
+-- The length is only remembered for the next time when two players report the same one.
+local function learn(st, src, value)
+    st.lengths = st.lengths or {}
+    st.lengths[src] = value
+    for other, v in pairs(st.lengths) do
+        if other ~= src and math.abs(v - value) <= 2 then
+            st.now.len, st.known = value, true
+            return Songs.learn(st.now)
+        end
+    end
+end
+
 DJ.callback('report', function(src, id, tok, what, value)
     local st, s = state(type(id) == 'string' and id or nil)
     if not st or not st.now or st.now.token ~= tok or DJ.gap(src, s) > DJ.reach(s) + 40.0 then return DJ.fail('err_generic') end
-    if what == 'length' and st.now.len == 0 then
+    if what == 'length' and (st.now.len == 0 or st.lengths and not st.known) then
         value = Station.number(value, 1, 86400)
-        if not value or not believed(st, s, src, 'length') then return { ok = true } end
+        if not value then return { ok = true } end
+        local new = st.now.len == 0
+        if value <= Config.Songs.maxMinutes * 60 then learn(st, src, value) end
+        if not new then
+            if st.known then send(id) end
+            return { ok = true }
+        end
+        if not st.known and not believed(st, s, src, 'length') then return { ok = true } end
         if value > Config.Songs.maxMinutes * 60 then advance(id, true) return { ok = true } end
         st.now.len = value
-        Songs.learn(st.now)
         send(id)
     elseif what == 'ended' and st.now.len == 0 and position(st) > 5000 then
         if believed(st, s, src, 'ended') then advance(id) end

@@ -286,13 +286,24 @@ end
 ---------------------------------------------------------------- drinks
 local WALKS = { [2] = 'move_m@drunk@slightlydrunk', [3] = 'move_m@drunk@moderatedrunk', [4] = 'move_m@drunk@verydrunk' }
 local GLASS = { beer = 'prop_amb_beer_bottle', shot = 'prop_cs_shot_glass', champagne = 'prop_drink_champ' }
-local soberAt, drunk = 0, 0
+local soberAt, drunk, wobbling = 0, 0, false
 local function sober()
     if drunk < 2 then return end
     drunk = 0
     StopGameplayCamShaking(false)
     ResetPedMovementClipset(PlayerPedId(), 1.0)
 end
+-- Runs until it has worn off, also outside the club.
+local function wobble()
+    if wobbling then return end
+    wobbling = true
+    CreateThread(function()
+        while drunk > 1 and GetGameTimer() < soberAt and not IsEntityDead(PlayerPedId()) do Wait(1000) end
+        wobbling = false
+        sober()
+    end)
+end
+AddEventHandler('rsg-core:client:dataChanged', function(data) if not data then sober() end end) -- another character
 local function drink(kind)
     if W.busy or not here or IsEntityDead(PlayerPedId()) then return end
     W.busy = true
@@ -316,12 +327,14 @@ local function drink(kind)
     if prop ~= 0 then DeleteEntity(prop) end
     W.busy = false
     soberAt = GetGameTimer() + C.Drinks.WearOff * 60000
+    if res.count < 2 then sober() end
     drunk = res.count
     local walk = WALKS[math.min(res.count, 4)]
     if not walk or IsEntityDead(ped) then return end
     RequestAnimSet(walk)
     if wait(2000, function() return HasAnimSetLoaded(walk) end) then SetPedMovementClipset(ped, walk, 1.0) RemoveAnimSet(walk) end
     ShakeGameplayCam('DRUNK_SHAKE', (math.min(res.count, 4) - 1) * 0.35)
+    wobble()
 end
 
 ---------------------------------------------------------------- in and out
@@ -349,9 +362,18 @@ local function put(to)
     FreezeEntityPosition(ped, false)
 end
 
+local waiting -- standing still for the command
 local function goOut()
-    if moving then return end
-    local res = Callback.await('club_leave')
+    if moving or waiting then return end
+    local res, club = Callback.await('club_leave'), here
+    if res and res.ok and res.wait then
+        waiting = true
+        W.notify('club_leave_wait', 'info', res.wait)
+        Wait(res.wait * 1000 + 500)
+        waiting = false
+        if not here or not club or here.club ~= club.club then return end
+        res = Callback.await('club_leave', true)
+    end
     if not res or not res.ok then W.notify(res and res.err or 'err_generic', 'error') end
 end
 local function openPanel()
@@ -402,8 +424,11 @@ local function reset()
 end
 
 local function sceneSet(s)
-    local role = here and here.role
+    local role, old = here and here.role, here and here.prices
     here, W.fill = s, s.fill
+    for _, kind in ipairs(C.Drinks.order) do
+        if old and old[kind] ~= s.prices[kind] then for i in ipairs(Clubs.bars) do drop('bar' .. i) end break end -- made again with the new prices
+    end
     if role ~= s.role then drop('desk') drop('safe') drop('trouble') end
     if not s.open then remove('cashier') end
 end
@@ -429,7 +454,6 @@ RegisterNetEvent('rsg-nightclubs:client:clubEnter', function(s)
             if here then troublemaker() end
             if here then resident(GetGameTimer()) end
             if here then addZones() end
-            if GetGameTimer() > soberAt then sober() end
             Wait(500)
         end
     end)

@@ -428,5 +428,8 @@
   "err_drunk": "Du hattest erst einmal genug.",
   "err_run": "Du hängst schon Plakate auf.",
   "err_posters": "Neue Plakate sind in %s Minuten fertig.",
-  "err_inside": "Nicht hier drin. Geh erst nach draußen."
+  "err_inside": "Nicht hier drin. Geh erst nach draußen.",
+  "err_cuffed": "Das geht nicht in Handschellen.",
+  "club_leave_wait": "Bleib %s Sekunden stehen, dann wirst du nach draußen gebracht. An der Tür kannst du sofort gehen.",
+  "club_leave_moved": "Du bist nicht stehen geblieben. Versuche es noch einmal oder benutze die Tür."
 }

@@ -179,6 +179,15 @@ function Songs.search(src, where, text)
     return { ok = true, songs = songs }
 end
 AddEventHandler('playerDropped', function() searched[source] = nil end)
+CreateThread(function() -- answers of YouTube are kept for a while, not for ever
+    while true do
+        Wait(1800000)
+        local now, n = os.time(), 0
+        for text, f in pairs(found) do if now - f.at >= 7200 then found[text] = nil end end
+        for _ in pairs(details) do n = n + 1 end
+        if n > 1000 then details = {} end
+    end
+end)
 
 ---------------------------------------------------------------- what is played a lot
 function Songs.played(song)
