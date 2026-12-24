@@ -2,9 +2,25 @@
 
 > **For FiveM for GTA V Enhanced only.** Not tested on a live server.
 
-DJ stations for players. Staff build a stage in the game with a booth, speakers, screens, lights, lasers, smoke and fire. Players take the decks, and everybody nearby hears the same song at the same moment. A crowd dances along, and so can players.
+Nightclubs that players own and run, and DJ stations anywhere. Ten buildings of the game are for sale. The owner chooses the look, hires a team, books the game's DJs or lets players play, and collects the earnings.
 
-## For players
+Staff can also build a stage in the game with a booth, speakers, screens, lights, lasers, smoke and fire. Players take the decks, and everybody nearby hears the same song at the same moment. A crowd dances along, and so can players.
+
+## Your own nightclub
+- **Buy**: the ten nightclub buildings are on the map. Go to a door, choose Nightclub and buy it from your bank account (340,000 to 520,000). One club per character.
+- **Office**: upstairs in the club, at the desk or the safe, is everything you need: open and close, entry price, safe, DJs, looks, upgrades, team, guests and history.
+- **Money**: an open club earns money for its safe every 10 minutes, also while you are away. More popularity means more money. Entry and drinks go into the safe too. Empty it before it is full.
+- **Popularity** falls slowly by itself. It rises with guests, a booked DJ, players at the decks with guests listening, posters, and by throwing out troublemakers.
+- **DJs**: book Solomun, Tale Of Us, Dixon or The Black Madonna for 2 hours. They stand at the decks and play their own mixes. The owner, managers and hired DJs can play themselves with everything a DJ station has.
+- **Looks**: name and sign, interior, lights and their colours, DJ booth, dry ice.
+- **Upgrades**: equipment (more income), staff training (popularity falls more slowly), security (fewer troublemakers).
+- **Team**: hire people who are in the club, as manager, DJ or bouncer.
+- **Posters**: the team puts up posters at five other nightclubs for popularity. Staff are paid for it from the safe.
+- **Trouble**: while somebody of the team is inside, a customer makes trouble now and then. Go there and throw them out.
+- **Guests** pay at the door, dance, order drinks at two bars and hear the DJ. The crowd is as big as the club is popular.
+- `/clubleave` takes you outside if the door does not work.
+
+## For players at a DJ station
 - Aim at a booth with rsg-target (Left Alt) and choose the DJ desk. Without rsg-target, press **E** at the booth.
 - **Take the decks** to play. One DJ at a time. Walk more than 25 m away for 30 seconds and the decks are free again; the music plays on.
 - **Songs**: the 23 club mixes that are part of the game, files of the server, YouTube links, and YouTube search when the server has a key.
@@ -22,17 +38,17 @@ DJ stations for players. Staff build a stage in the game with a booth, speakers,
 
 **Places with DJ equipment** in the same window lists spots where the game already has decks: Vanilla Unicorn, the nightclub, the Music Locker and the beach party on Cayo Perico. **Switch on** makes a complete station there without adding props. The nightclub and the Music Locker need rsg-ipl, the beach party needs rsg-cayoperico. For any other decks in the world: **New station**, stand where the DJ stands, then **Use decks that are already here**.
 
- Under **Who can play** choose everybody, jobs from a rank, characters, or an ACE permission. `/djstop` stops the closest station, `/djstop all` stops them all (also for `rsg.mod`).
+ Under **Who can play** choose everybody, jobs from a rank, characters, or an ACE permission. `/clubrelease` lists the owned nightclubs, `/clubrelease mesa` puts one up for sale again without paying the owner. `/djstop` stops the closest station, `/djstop all` stops them all (also for `rsg.mod`).
 
 ## Install
-1. Requires oxmysql and rsg-core (2.17.4 adds the Discord channel). Add `ensure rsg-nightclubs` to server.cfg after rsg-core and rsg-target.
+1. Requires oxmysql, rsg-core (2.17.4 adds the Discord channel) and, for the nightclubs, rsg-ipl. Add `ensure rsg-nightclubs` to server.cfg after rsg-core and rsg-target.
 2. The tables are created on the first start. To do it yourself, import `sql/rsg-nightclubs.sql` and set `Config.AutoDatabase = false`.
 3. Own songs and videos: put them in `html/media` (mp3, m4a, ogg, wav, flac, mp4, webm) and restart rsg-nightclubs. Players download each file when it plays. Own soundboard sounds go in `html/sounds`.
 4. Optional, for searching YouTube by name: make a YouTube Data API v3 key in the Google Cloud console and add `set rsg_dj_youtube_key "..."` to server.cfg. Use `set`, never `setr`. Links work without a key.
 
 Only play music you may use. The rights to songs, and YouTube's terms, are the server owner's responsibility.
 
-Settings: `shared/config.lua`. Language: `setr rsg_locale "en"` (en, de, el, es, fr, ja, nl, pl, pt-br, ro).
+Settings: `shared/config.lua`, and `shared/clubs.lua` for the nightclubs (`Config.Clubs.Enabled = false` switches them off). Language: `setr rsg_locale "en"` (en, de, el, es, fr, ja, nl, pl, pt-br, ro).
 
 See DOCS.md for details.
 
@@ -46,7 +62,7 @@ Stations, playlists and "Played a lot" stay, because the database tables keep th
 
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `dj`. Set `set rsg_webhook_dj "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
-Logged: stations made, changed or removed (`Config.LogEdit`), who takes and leaves the decks (`Config.LogDecks`), every song with its link (`Config.LogSongs`) and `/djstop` (`Config.LogStop`).
+Logged: stations made, changed or removed (`Config.LogEdit`), who takes and leaves the decks (`Config.LogDecks`), every song with its link (`Config.LogSongs`) `/djstop` (`Config.LogStop`), and nightclubs (`Config.LogClubs`): bought, sold, opened, closed, money taken out, team, DJs, changes, posters, players thrown out, taken back by staff.
 
 ## Support
 - https://buymeacoffee.com/rexshack

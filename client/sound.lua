@@ -56,7 +56,7 @@ end
 local function choose(pos, inside)
     local best, score, volume, muffled, pan, from = nil, 0.0, 0.0, false, 0.0, nil
     for id, s in pairs(W.stations) do
-        if active(id) and #(pos - W.vec(s.pos)) < Config.Radius + 130.0 then
+        if active(id) and W.here(s) and #(pos - W.vec(s.pos)) < Config.Radius + 130.0 then
             local v, m, p, f = hear(s, pos, inside)
             local points = id == playing and v * 1.15 or v -- no switching back and forth between two parties
             if points > score then best, score, volume, muffled, pan, from = id, points, v, m, p, f end

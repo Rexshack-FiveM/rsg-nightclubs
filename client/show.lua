@@ -169,7 +169,7 @@ CreateThread(function()
         local cam, spots
         for _, e in pairs(effects) do e.seen = false end
         for id, s in pairs(W.stations) do
-            if W.hidden ~= id and #(pos - W.vec(s.pos)) < D.range then
+            if W.hidden ~= id and W.here(s) and #(pos - W.vec(s.pos)) < D.range then
                 local l = W.live[id]
                 -- On while music plays or somebody is at the decks. Otherwise only the screens and the stage are drawn, dark.
                 local showing = id == 'draft' or l and (l.now ~= nil and not l.paused or l.dj ~= nil) or false

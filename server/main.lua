@@ -29,11 +29,11 @@ end
 AddEventHandler('playerDropped', function() busy[source] = nil end)
 
 function DJ.vec(p) return vector3(p.x, p.y, p.z) end
--- Metres between a player and a place; far away when the player is not in the normal world.
-function DJ.gap(src, pos)
+-- Metres between a player and a station (or a place in the normal world); far away when the player is in another world.
+function DJ.gap(src, s)
     local ped = GetPlayerPed(src)
-    if not ped or ped == 0 or GetPlayerRoutingBucket(src) ~= 0 then return math.huge end
-    return #(GetEntityCoords(ped) - DJ.vec(pos))
+    if not ped or ped == 0 or GetPlayerRoutingBucket(src) ~= (s.world or 0) then return math.huge end
+    return #(GetEntityCoords(ped) - DJ.vec(s.pos or s))
 end
 
 -- Metres from the booth at which the station can be heard.
@@ -47,6 +47,7 @@ end
 
 function DJ.mayPlay(src, s)
     if s.public or DJ.staff(src) then return true end
+    if s.club then return Club.mayPlay(src, s.club) end
     local job = core:GetJob(src)
     if job and s.jobs[job.name] and (tonumber(job.grade) or 0) >= s.jobs[job.name] then return true end
     local cid = core:GetCitizenId(src)
@@ -57,7 +58,7 @@ end
 -- What every player may know. Characters and permissions stay on the server.
 function DJ.public(id)
     local s = DJ.stations[id]
-    return s and { id = id, label = s.label, pos = s.pos, parts = s.parts, blip = s.blip, requests = s.requests }
+    return s and { id = id, label = s.label, pos = s.pos, parts = s.parts, blip = s.blip, requests = s.requests, world = s.world }
 end
 
 function DJ.set(id, station)
@@ -99,6 +100,7 @@ MySQL.ready(function()
             print(('^1[rsg-nightclubs] station %s in the database was skipped (%s)^0'):format(row.id, err))
         end
     end
+    Club.load()
     DJ.ready = true
     TriggerClientEvent('rsg-nightclubs:client:reload', -1)
 end)

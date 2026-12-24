@@ -84,7 +84,8 @@ local function update(key, id, s, p, room, now)
             if c.peds[i] and DoesEntityExist(c.peds[i].ped) then stand(c.peds[i].ped, w) end
         end
     end
-    local count, energy, made = math.min(#c.where, room), W.energy(id), 0
+    -- W.fill: how full a club is, 0 to 1
+    local count, energy, made = math.min(s.world and math.floor(#c.where * (W.fill or 1) + 0.5) or #c.where, room), W.energy(id), 0
     for i, d in pairs(c.peds) do
         if i > count or not DoesEntityExist(d.ped) then
             if DoesEntityExist(d.ped) then DeleteEntity(d.ped) end
@@ -102,7 +103,7 @@ CreateThread(function()
     while true do
         local pos, now, room, wanted = GetEntityCoords(PlayerPedId()), GetGameTimer(), C.max, {}
         for id, s in pairs(W.stations) do
-            if W.prefs.crowd and W.hidden ~= id and #(pos - W.vec(s.pos)) < C.range then
+            if W.prefs.crowd and W.hidden ~= id and W.here(s) and #(pos - W.vec(s.pos)) < C.range then
                 local l = W.live[id]
                 if id == 'draft' or l and l.now and not l.paused then quiet[id] = now end
                 if quiet[id] and now - quiet[id] <= C.linger * 1000 then

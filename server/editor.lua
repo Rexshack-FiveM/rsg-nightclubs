@@ -14,7 +14,7 @@ end
 guarded('ed_list', function()
     local list, jobs = {}, {}
     for id, s in pairs(DJ.stations) do
-        list[#list + 1] = { id = id, label = s.label, pos = s.pos, parts = s.parts, jobs = s.jobs, citizens = s.citizens, ace = s.ace, public = s.public, requests = s.requests, blip = s.blip, playing = Live.playing(id) }
+        if not s.club then list[#list + 1] = { id = id, label = s.label, pos = s.pos, parts = s.parts, jobs = s.jobs, citizens = s.citizens, ace = s.ace, public = s.public, requests = s.requests, blip = s.blip, playing = Live.playing(id) } end
     end
     for name, job in pairs(core:GetJobs() or {}) do
         local grades = {}
@@ -26,8 +26,13 @@ guarded('ed_list', function()
     return { ok = true, stations = list, jobs = jobs }
 end)
 
+-- Stations of the clubs belong to their owners.
+local function own(id)
+    local s = type(id) == 'string' and DJ.stations[id]
+    return s and not s.club and s or nil
+end
 local function save(src, id, raw)
-    local old = type(id) == 'string' and DJ.stations[id] or nil
+    local old = own(id)
     if id and not old then return DJ.fail('err_generic') end
     local s, err = Station.clean(raw)
     if not s then return DJ.fail(err) end
@@ -52,12 +57,12 @@ guarded('ed_ready', function(src, key, public)
     local known = false
     for _, k in ipairs(Places.order) do known = known or k == key end
     if not known then return DJ.fail('err_generic') end
-    for _, s in pairs(DJ.stations) do if Places.at(s.pos, 3.0) == key then return DJ.fail('err_place_on') end end
+    for _, s in pairs(DJ.stations) do if not s.club and Places.at(s.pos, 3.0) == key then return DJ.fail('err_place_on') end end
     return save(src, false, Places.station(key, L('place_' .. key), public))
 end)
 
 guarded('ed_remove', function(src, id)
-    local s = type(id) == 'string' and DJ.stations[id]
+    local s = own(id)
     if not s then return DJ.fail('err_generic') end
     if not MySQL.update.await('DELETE FROM rsg_dj_stations WHERE id = ?', { id }) then return DJ.fail('err_generic') end
     Live.changed(id, true)
@@ -67,7 +72,7 @@ guarded('ed_remove', function(src, id)
 end)
 
 guarded('ed_goto', function(src, id)
-    local s = type(id) == 'string' and DJ.stations[id]
+    local s = own(id)
     if not s then return DJ.fail('err_generic') end
     if GetResourceState('rsg-anticheat') == 'started' then exports['rsg-anticheat']:Grace(src, 10) end
     local x, y = s.pos.x, s.pos.y
@@ -92,5 +97,6 @@ end)
 RegisterCommand(Config.Commands.creator, function(src)
     if src == 0 then return print('Use this command in game.') end
     if not DJ.staff(src) then return DJ.notify(src, 'err_staff', 'error') end
+    if GetPlayerRoutingBucket(src) ~= 0 then return DJ.notify(src, 'err_inside', 'error') end
     TriggerClientEvent('rsg-nightclubs:client:creator', src)
 end, false)

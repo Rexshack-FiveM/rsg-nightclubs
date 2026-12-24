@@ -73,3 +73,5 @@ Config.LogEdit = true        -- stations made, changed or removed by staff
 Config.LogDecks = true       -- who takes and leaves the decks
 Config.LogSongs = true       -- every song that is put on, with its link
 Config.LogStop = true        -- /djstop
+Config.LogClubs = true       -- clubs: bought, sold, opened, safe, staff, DJs, changes, players thrown out
+Config.LogClubAlert = 25000  -- this much or more out of a safe gets the alert level

@@ -5,7 +5,7 @@ function W.places()
     local out, pos = {}, GetEntityCoords(PlayerPedId())
     for _, key in ipairs(Places.order) do
         local p, on = Places[key], false
-        for id, s in pairs(W.stations) do if id ~= 'draft' and Places.at(s.pos, 3.0) == key then on = true end end
+        for id, s in pairs(W.stations) do if id ~= 'draft' and not s.world and Places.at(s.pos, 3.0) == key then on = true end end
         local there = true
         if p.inside then there = GetInteriorAtCoords(p.booth.x, p.booth.y, p.booth.z + 1.0) ~= 0 elseif p.ipl then there = IsIplActive(p.ipl) and true or false end
         out[#out + 1] = { key = key, on = on, there = there, needs = p.needs, metres = math.floor(#(pos - p.booth) + 0.5) }
@@ -25,9 +25,10 @@ CreateThread(function()
         local want = {}
         for id, s in pairs(W.stations) do
             local l = W.live[id]
-            local key = id ~= 'draft' and l and l.now and not l.paused and Places.at(s.pos, 12.0)
+            local key = id ~= 'draft' and W.here(s) and l and l.now and not l.paused and Places.at(s.pos, 12.0)
             if key then want[key] = true end
         end
+        if W.world then want.nightclub = true end -- a club has its own music, or none
         for _, key in ipairs(Places.order) do hush(key, want[key] == true) end -- again and again, because the game may switch it on
         Wait(1500)
     end
@@ -38,7 +39,7 @@ end)
 
 -- For resources that have a DJ of their own: is there a booth of a station within so many metres?
 exports('HasBooth', function(pos, metres)
-    for id, s in pairs(W.stations) do if id ~= 'draft' and #(W.vec(s.pos) - W.vec(pos)) <= (metres or 2.0) then return true end end
+    for id, s in pairs(W.stations) do if id ~= 'draft' and W.here(s) and #(W.vec(s.pos) - W.vec(pos)) <= (metres or 2.0) then return true end end
     return false
 end)
 

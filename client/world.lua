@@ -14,6 +14,8 @@ if type(saved) == 'table' then for k, v in pairs(W.prefs) do if type(saved[k]) =
 function W.savePrefs() SetResourceKvp('rsg_dj_prefs', json.encode(W.prefs)) end
 
 function W.notify(key, kind, ...) exports['rsg-core']:Notify({ description = L(key, ...), type = kind or 'info', icon = 'bell' }) end
+-- A club is a world of its own: only its station is there for the people inside, and nobody else sees it.
+function W.here(s) return s ~= nil and (s.world or 0) == (W.world or 0) end
 function W.vec(p) return vector3(p.x + 0.0, p.y + 0.0, p.z + 0.0) end
 
 -- The game wants 5.0 where JSON says 5.
@@ -159,7 +161,7 @@ CreateThread(function()
         for id in pairs(W.stations) do ids[#ids + 1] = id end -- the list can change while a model loads
         for _, id in ipairs(ids) do
             local s = W.stations[id]
-            local gap = s and #(pos - W.vec(s.pos)) or math.huge
+            local gap = W.here(s) and #(pos - W.vec(s.pos)) or math.huge
             if made[id] and (gap > FAR + 20.0 or W.hidden == id) then unmake(id)
             elseif not made[id] and gap < FAR and W.hidden ~= id then make(id)
             elseif made[id] then addZone(id, made[id]) end
@@ -177,7 +179,7 @@ CreateThread(function()
             local ped = PlayerPedId()
             local pos = GetEntityCoords(ped)
             for id, s in pairs(W.stations) do
-                local gap = id ~= 'draft' and #(pos - W.vec(s.pos)) or 999.0
+                local gap = id ~= 'draft' and W.here(s) and #(pos - W.vec(s.pos)) or 999.0
                 if gap < 12.0 then
                     wait = math.min(wait, 200)
                     if gap < Config.BoothDistance and not IsPedInAnyVehicle(ped, false) and not IsEntityDead(ped) then

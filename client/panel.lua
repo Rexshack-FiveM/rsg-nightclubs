@@ -78,7 +78,7 @@ RegisterNetEvent('rsg-nightclubs:client:details', function(id, details)
 end)
 
 function W.open(id)
-    if page or IsNuiFocused() or IsPauseMenuActive() or not W.stations[id] or IsPedInAnyVehicle(PlayerPedId(), false) then return end
+    if page or IsNuiFocused() or IsPauseMenuActive() or not W.here(W.stations[id]) or IsPedInAnyVehicle(PlayerPedId(), false) then return end
     local res = Callback.await('open', id)
     if not res or not res.ok then return W.notify(res and res.err or 'err_generic', 'error') end
     if page or IsNuiFocused() or not W.stations[id] then return TriggerServerEvent('rsg-nightclubs:server:close') end

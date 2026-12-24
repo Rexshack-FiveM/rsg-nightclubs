@@ -6,7 +6,54 @@
 The server keeps the queue, the clock of the song and the light show of every station, and decides who may change them. Each player's game plays the station that is loudest where they stand, in one hidden page. That page is also the picture on the screens. A player who arrives late starts at the right second.
 
 ## Requirements
-rsg-core (2.17.4 for the Discord channel) and oxmysql. Optional: rsg-target, rsg-anticheat.
+rsg-core (2.17.4 for the Discord channel) and oxmysql. Optional: rsg-target, rsg-anticheat, rsg-ipl (the inside of the nightclubs), rsg-economy (prices and tax), rsg-reputation.
+
+## Nightclubs of players
+Files: `shared/clubs.lua` (settings, places), `server/clubs.lua`, `client/clubs.lua`, `html/club.js`.
+
+All ten buildings share the one nightclub interior of the game. Every club is its own routing bucket (34001 to 34010), so guests of two clubs never meet. Entering and leaving is decided by the server. After a disconnect inside, the player comes back at the door. While somebody is inside, the interior is dressed as the club looks; afterwards everything is put back.
+
+| Key | Building | Price |
+|---|---|---|
+| `mesa` | La Mesa | 380,000 |
+| `missionrow` | Mission Row | 420,000 |
+| `strawberry` | Strawberry | 360,000 |
+| `vinewoodwest` | West Vinewood | 480,000 |
+| `cypress` | Cypress Flats | 350,000 |
+| `delperro` | Del Perro | 500,000 |
+| `airport` | LSIA | 370,000 |
+| `elysian` | Elysian Island | 340,000 |
+| `downtown` | Downtown Vinewood | 520,000 |
+| `vespucci` | Vespucci Canals | 460,000 |
+
+**Earnings** every `Trade.Minutes`, while open and the server runs: price paid x `Share` x (`AtZero` to `AtFull` by popularity), plus 15 percent per equipment level, times 1.15 with a booked DJ. With the defaults a club for 380,000 earns 38 to 197 per 10 minutes before upgrades. Raise `Share` for faster money. The safe holds `SafeSize`.
+
+**Popularity** goes from 0 to 100 and starts at 30.
+| What | Change |
+|---|---|
+| Every payout | -0.6, less with staff training; half of 0.6 while closed |
+| Booked DJ | +2 per payout |
+| Player at the decks with music on | +0.15 per guest and minute, at most +4 per payout |
+| First visit of a character in 24 hours | +0.5, at most +5 in 24 hours |
+| Poster | +3 each |
+| Troublemaker thrown out, or not stopped within 3 minutes | +2, or -3 |
+
+**Who may do what**
+| | Owner | Manager | DJ | Bouncer |
+|---|---|---|---|---|
+| Play at the decks | yes | yes | yes | no |
+| Open, close, entry price, book DJs, see the safe | yes | yes | no | no |
+| Throw players out (they stay out for `BanMinutes`) | yes | yes | no | yes |
+| Posters, throw out troublemakers | yes | yes | yes | yes |
+| Take money out, looks, upgrades, team, sell | yes | no | no | no |
+
+Police and ambulance on duty (`FreeJobs`) never pay, may come in when the club is closed and cannot be thrown out.
+
+**Music**: every club has a DJ station of its own, with the id `club_<key>`. When nobody is at the decks, the booked DJ's mixes play, or any club mix of the game (`House`). A song a player puts on replaces that music at once. Club stations are not in `/dj`.
+
+**Money in the ledger**: `shop:nightclub` (bought), `service:nightclub_upgrade`, `service:nightclub_entry`, `service:nightclub_drink`, `business:nightclub` (from the safe), `job:nightclub` (posters), `refund:nightclub` (sold back). Prices follow rsg-economy; the tax of a drink does not reach the safe.
+
+When a character is deleted, their club is for sale again.
 
 ## Parts of a station
 | Part | Most | Notes |
@@ -87,6 +134,7 @@ The same applies to YouTube: listeners connect to YouTube.
 | `Dance` | How fast the bar rises and falls, how exact the beat has to be, asking a partner |
 | `Draw` | Distances, size of the picture, real spotlights. Lower these when players lose frames |
 | `Limits`, `Radius`, `Blip` | Stations |
+| `Config.Clubs` in `shared/clubs.lua` | Nightclubs: prices, earnings, popularity, looks, DJs, drinks, trouble, posters, team, map |
 | `Log...` | Discord log switches |
 
 ## Commands
@@ -95,21 +143,26 @@ The same applies to YouTube: listeners connect to YouTube.
 | `/dj` | `rsg.admin` | The creator |
 | `/djstop`, `/djstop all` | `rsg.admin`, `rsg.mod` | Stop the closest station or all of them. The console can use `djstop all` |
 | `/music` | Everybody | Own volume, videos, lights, crowd |
+| `/clubrelease`, `/clubrelease mesa` | `rsg.admin`, console | List the owned nightclubs, or put one up for sale again without paying the owner. The safe is lost |
+| `/clubleave` | Everybody | Out of a nightclub |
 | `/dance`, `/dance 12` | Everybody | Dance or stop, or ask player 12 to dance along |
 
 ## Exports
 Server:
 ```lua
-exports['rsg-nightclubs']:GetStations()  -- { { id, label, coords, dj, song }, ... }
+exports['rsg-nightclubs']:GetStations()  -- { { id, label, coords, dj, song, club }, ... }
 exports['rsg-nightclubs']:Play(id, 'https://youtu.be/...', 'Bar')  -- adds to the queue; true, or false and a reason. Call it from a thread
 exports['rsg-nightclubs']:Play(id, { kind = 'file', ref = 'song.mp3' })
 exports['rsg-nightclubs']:Play(id, { kind = 'mix', ref = 'club1_1' })  -- all names are in shared/mixes.lua
 exports['rsg-nightclubs']:Stop(id)
+exports['rsg-nightclubs']:GetClubOwner('mesa')    -- citizen ID or nil
+exports['rsg-nightclubs']:GetClubRole(src, 'mesa') -- 'owner', 'manager', 'dj', 'bouncer' or nil
+exports['rsg-nightclubs']:GetClubOf(src)          -- key of the club the player is in, or nil
 exports['rsg-nightclubs']:SetLooks(id, { one = '#60a5fa', bpm = 128, light = { on = true, preset = 'beat', level = 0.8 } })
 ```
 Patterns: `fan`, `sweep`, `cross`, `beat`, `rainbow`, `chase`, `still`. Kinds: `light`, `laser`, `smoke`, `fire`. `crowd` can be `auto`, `low`, `med` or `high`.
 
-Client: `HasBooth(coords, metres)` (is there a booth of a station near these coordinates), `IsPlaying()`, `GetStation()` (`{ id, label, song, dj }` of the station the player hears, or nil).
+Client: `HasBooth(coords, metres)` (is there a booth of a station near these coordinates), `IsPlaying()`, `GetStation()` (`{ id, label, song, dj }` of the station the player hears, or nil), `GetClub()` (key of the club the player is in, or nil).
 
 Event on the server: `rsg-nightclubs:server:song (id, { kind, ref, title } or nil)`.
 
@@ -118,12 +171,15 @@ The tables keep the names from when this resource was called rsg-dj, so existing
 
 `rsg_dj_stations` (stations and their last light show), `rsg_dj_playlists` (per character), `rsg_dj_plays` (how often songs were put on, for "Played a lot"). The queue is not saved.
 
+`rsg_nightclubs` (owner, price paid, safe, popularity, looks and upgrades), `rsg_nightclub_staff`, `rsg_nightclub_log` (history, kept for `LogKeepDays`).
+
 ## Security
 - Every request checks the character, the distance and the permission on the server. The creator checks the permission on every request, and every value it sends.
 - Players' games get no permissions or citizen IDs of a station.
 - A song must come from the server's files, YouTube or an allowed host.
 - The length, end or failure of a song reported by the DJ or by whoever added it counts at once. Otherwise two listeners have to say the same.
 - The YouTube key stays on the server.
+- Nightclubs: every action needs the role, the right club and a place near the desk, bar, door or troublemaker. Prices come from the server, and nobody pays more at a door than what the page showed. Poster runs that are faster than `MaxSpeed` are refused and reported to rsg-anticheat.
 
 ## Discord log
 Channel `dj` (`set rsg_webhook_dj`).
@@ -133,6 +189,9 @@ Channel `dj` (`set rsg_webhook_dj`).
 | `take`, `leave` | `LogDecks` | on |
 | `song` | `LogSongs` | on |
 | `stop` | `LogStop` | on |
+| `club_bought`, `club_sold`, `club_released`, `club_open`, `club_withdraw`, `club_dj`, `club_upgrade`, `club_hire`, `club_fire`, `club_eject`, `club_posters` | `LogClubs` | on |
+
+From `LogClubAlert` (25,000) on, taking money out gets the alert level.
 
 ## Check in game
 None of this has been confirmed in the game yet.
@@ -146,6 +205,7 @@ None of this has been confirmed in the game yet.
 - Dancing: the bar at the bottom, the marks on the beat, and whether partners stand right in all ten paired dances.
 - The four places: whether the DJ stands behind the decks, whether the game's own music there stops, and how far the speakers reach.
 - Use decks that are already here: whether the arrows show and the booth snaps to the decks.
+- Nightclubs: the ten doors, the spot inside the door, the desk and safe upstairs, both bars, where the barmen, the doorman and the troublemaker stand, whether the booked DJs stand behind the decks and move well, signs, interiors, light sets and dry ice, the posters on the buildings, and that the interior looks normal again afterwards.
 - Free camera keys, sound behind walls, the blip, and frames per second with a full stage.
 
 ## Support

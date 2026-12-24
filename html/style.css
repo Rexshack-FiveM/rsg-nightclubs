@@ -10,6 +10,12 @@ main { position: fixed; display: flex; flex-direction: column; background: var(-
 #dj { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(1080px, 95vw); height: min(700px, 92vh); }
 #sound { right: 3vw; top: 50%; transform: translateY(-50%); width: 380px; }
 #creator { right: 2vw; top: 4vh; width: 430px; height: 92vh; }
+#club { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(900px, 95vw); height: min(660px, 92vh); }
+#clubdoor { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 420px; }
+.meter { height: 10px; border-radius: 99px; background: var(--raised); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+.line.end { align-items: flex-end; }
+.card .note { margin: 0; }
 .busy { cursor: progress; }
 .grow { flex: 1; min-width: 0; }
 .head { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--line); }

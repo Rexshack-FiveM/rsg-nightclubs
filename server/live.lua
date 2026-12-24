@@ -53,7 +53,7 @@ local function token() nextToken = nextToken + 1 return nextToken end
 local function play(id, song)
     local st, s = state(id)
     st.now, st.pausedAt, st.start, st.failed = song, nil, GetGameTimer(), {}
-    if song then
+    if song and not song.auto then
         Songs.played(song)
         DJ.log(Config.LogSongs, 'song', { src = song.src and core:GetCitizenId(song.src) == song.cid and song.src or nil, title = 'Song put on', level = 'info', fields = { { name = 'Station', value = s.label }, { name = 'Song', value = song.title },
             { name = 'Added by', value = song.by }, { name = 'Link', value = song.kind == 'youtube' and 'https://youtu.be/' .. song.ref or song.ref } } })
@@ -66,11 +66,11 @@ local function advance(id, skipped)
     local st = state(id)
     if not st then return end
     local old = st.now
-    if old and st.loop == 'one' and not skipped then
+    if old and st.loop == 'one' and not old.auto and not skipped then
         old.token = token()
         play(id, old)
     else
-        if old and st.loop == 'all' and #st.queue < Config.Songs.maxQueue then old.token = token() st.queue[#st.queue + 1] = old end
+        if old and st.loop == 'all' and not old.auto and #st.queue < Config.Songs.maxQueue then old.token = token() st.queue[#st.queue + 1] = old end
         local n = #st.queue
         local pick = n > 0 and (st.shuffle and math.random(st.loop == 'all' and n > 1 and n - 1 or n) or 1)
         play(id, pick and table.remove(st.queue, pick) or nil)
@@ -88,7 +88,7 @@ local function enqueue(id, songs, by, first)
         table.insert(st.queue, first and n + 1 or #st.queue + 1, song)
         n = n + 1
     end
-    if n > 0 and not st.now then advance(id, true) else tell(id) end
+    if n > 0 and (not st.now or st.now.auto) then advance(id, true) else tell(id) end
     return n
 end
 M.enqueue = enqueue
@@ -98,6 +98,7 @@ local function saveLooks(id)
     local st = live[id]
     if not st or not DJ.stations[id] then return end
     DJ.looks[id] = st.looks
+    if DJ.stations[id].club then return end -- kept until the next restart
     MySQL.update('UPDATE rsg_dj_stations SET looks = ? WHERE id = ?', { json.encode(st.looks), id })
 end
 
@@ -120,7 +121,7 @@ local function mine(src)
     local st, s = state(id)
     if not st or st.dj ~= src then return nil, DJ.fail('err_not_dj') end
     if core:IsDead(src) ~= false then return nil, DJ.fail('err_generic') end
-    if DJ.gap(src, s.pos) > Config.LeaveDistance then return nil, DJ.fail('err_far') end
+    if DJ.gap(src, s) > Config.LeaveDistance then return nil, DJ.fail('err_far') end
     return id, st, s
 end
 M.mine = mine
@@ -138,7 +139,7 @@ M.control = control
 local function atBooth(src, id)
     local st, s = state(type(id) == 'string' and id or nil)
     if not st or core:IsDead(src) ~= false or Player(src).state.rsg_cuffed then return nil, DJ.fail('err_generic') end
-    if DJ.gap(src, s.pos) > Config.BoothDistance + 3.0 then return nil, DJ.fail('err_far') end
+    if DJ.gap(src, s) > Config.BoothDistance + 3.0 then return nil, DJ.fail('err_far') end
     return st, s
 end
 
@@ -275,7 +276,7 @@ end)
 local function believed(st, s, src, what)
     if src == st.dj or (src == st.now.src and core:GetCitizenId(src) == st.now.cid) then return true end
     local listeners = 0
-    for _, p in ipairs(GetPlayers()) do if DJ.gap(tonumber(p), s.pos) < DJ.reach(s) + 10.0 then listeners = listeners + 1 end end
+    for _, p in ipairs(GetPlayers()) do if DJ.gap(tonumber(p), s) < DJ.reach(s) + 10.0 then listeners = listeners + 1 end end
     st.failed[what] = st.failed[what] or {}
     st.failed[what][src] = true
     local votes = 0
@@ -285,7 +286,7 @@ end
 
 DJ.callback('report', function(src, id, tok, what, value)
     local st, s = state(type(id) == 'string' and id or nil)
-    if not st or not st.now or st.now.token ~= tok or DJ.gap(src, s.pos) > DJ.reach(s) + 40.0 then return DJ.fail('err_generic') end
+    if not st or not st.now or st.now.token ~= tok or DJ.gap(src, s) > DJ.reach(s) + 40.0 then return DJ.fail('err_generic') end
     if what == 'length' and st.now.len == 0 then
         value = Station.number(value, 1, 86400)
         if not value or not believed(st, s, src, 'length') then return { ok = true } end
@@ -323,7 +324,7 @@ CreateThread(function()
                 decks[src] = nil
             elseif core:IsDead(src) ~= false then
                 leave(src, 'died')
-            elseif DJ.gap(src, s.pos) > Config.LeaveDistance then
+            elseif DJ.gap(src, s) > Config.LeaveDistance then
                 st.away = st.away or os.time()
                 if os.time() - st.away >= Config.LeaveSeconds then
                     leave(src, 'walked away')
@@ -380,10 +381,22 @@ end
 function M.around(src)
     for id, st in pairs(live) do
         local s = DJ.stations[id]
-        if s and st.now and not st.pausedAt and DJ.gap(src, s.pos) < DJ.reach(s) + 10.0 then return id end
+        if s and st.now and not st.pausedAt and DJ.gap(src, s) < DJ.reach(s) + 10.0 then return id end
     end
 end
 function M.playing(id) return live[id] ~= nil and live[id].now ~= nil end
+-- For the clubs: the player at the decks, and whether they have music on. st.now.auto marks music that nobody put on.
+function M.human(id) local st = live[id] return st and st.dj, st ~= nil and st.now ~= nil and not st.pausedAt end
+function M.auto(id, song, by)
+    local st = state(id)
+    if not st or st.now or #st.queue > 0 then return end
+    song.token, song.by, song.auto = token(), by, true
+    play(id, song)
+    send(id)
+    tell(id)
+end
+function M.sendAway(src) leave(src, 'sent away by the owner') end
+function M.endAuto(id) if live[id] and live[id].now and live[id].now.auto then play(id, nil) send(id) tell(id) end end
 
 RegisterCommand(Config.Commands.stop, function(src, args)
     if src ~= 0 and not DJ.staff(src) and not IsPlayerAceAllowed(src, Config.ModAce) then return DJ.notify(src, 'err_staff', 'error') end
@@ -393,7 +406,7 @@ RegisterCommand(Config.Commands.stop, function(src, args)
         if st.now and DJ.stations[id] then
             if all then M.stop(id, true) best = id
             else
-                local g = DJ.gap(src, DJ.stations[id].pos)
+                local g = DJ.gap(src, DJ.stations[id])
                 if g < gap then best, gap = id, g end
             end
         end
@@ -409,7 +422,7 @@ exports('GetStations', function()
     local out = {}
     for id, s in pairs(DJ.stations) do
         local st = live[id]
-        out[#out + 1] = { id = id, label = s.label, coords = DJ.vec(s.pos), dj = st and st.dj or nil, song = st and st.now and st.now.title or nil }
+        out[#out + 1] = { id = id, label = s.label, coords = DJ.vec(s.pos), club = s.club, dj = st and st.dj or nil, song = st and st.now and st.now.title or nil }
     end
     return out
 end)
