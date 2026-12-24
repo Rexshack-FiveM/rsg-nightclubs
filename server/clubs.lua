@@ -718,6 +718,22 @@ RegisterCommand(C.ReleaseCommand, function(src, args)
     if src == 0 then print(ok and key .. ' is for sale again.' or 'That did not work.') else DJ.notify(src, ok and 'club_released' or 'err_generic', ok and 'success' or 'error') end
 end, false)
 
+-- For staff (rsg-admin): every club that has an owner.
+exports('GetTaken', function()
+    local list = {}
+    for key, c in pairs(owned) do list[#list + 1] = { key = key, label = ('%s (%s)'):format(sign(c), Clubs[key].area), owner = c.owner, name = c.owner_name, price = c.price, safe = c.safe } end
+    return list
+end)
+-- For staff: takes a club back without paying anything. owner: who has it according to the caller.
+exports('TakeBack', function(key, owner)
+    local c = owned[key]
+    if not c or c.owner ~= owner or buying[key] then return false end
+    buying[key] = true
+    log('club_released', nil, 'Nightclub taken back by staff', 'admin', key, { { name = 'Owner', value = c.owner_name } })
+    local ok = release(key)
+    buying[key] = nil
+    return ok
+end)
 exports('GetClubOwner', function(key) return owned[key] and owned[key].owner or nil end)
 exports('GetClubRole', function(src, key) return owned[key] and role(owned[key], core:GetCitizenId(src)) or nil end)
 exports('GetClubOf', function(src) return inside[tonumber(src)] and inside[tonumber(src)].club or nil end)

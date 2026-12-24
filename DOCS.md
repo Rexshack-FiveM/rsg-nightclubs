@@ -215,6 +215,9 @@ None of this has been confirmed in the game yet.
 - Big screens in the nightclubs: whether the game's films show with every light rig and sign, whether a YouTube video fills the screens the right way round.
 - Free camera keys, sound behind walls, the blip, and frames per second with a full stage.
 
+## 1.5.3
+Server exports for rsg-admin: `GetTaken()` lists what has an owner, `TakeBack(key, owner)` takes it back without paying anything (only when `owner` still has it).
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
