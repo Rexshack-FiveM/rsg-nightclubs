@@ -1,0 +1,13 @@
+fx_version 'cerulean'
+game 'gta5'
+name 'rsg-nightclubs'
+author 'RexShack'
+version '1.3.0'
+repository 'https://github.com/Rexshack-FiveM/rsg-nightclubs'
+description 'RSG DJ system for FiveM for GTA V Enhanced: in-game station creator, shared queue, playlists, music videos on screens, light show, crowd, dancing and soundboard'
+shared_scripts { '@rsg-core/shared/locale.lua', '@rsg-core/shared/callback.lua', 'shared/config.lua', 'shared/station.lua', 'shared/mixes.lua', 'shared/places.lua' }
+client_scripts { 'client/looks.lua', 'client/world.lua', 'client/mix.lua', 'client/sound.lua', 'client/show.lua', 'client/main.lua', 'client/places.lua', 'client/crowd.lua', 'client/dance.lua', 'client/panel.lua', 'client/editor.lua' }
+server_scripts { '@oxmysql/lib/MySQL.lua', 'server/media.js', 'server/main.lua', 'server/songs.lua', 'server/live.lua', 'server/playlists.lua', 'server/dance.lua', 'server/editor.lua' }
+ui_page 'html/index.html'
+files { 'html/*', 'html/media/*', 'html/sounds/*', 'locales/*.json' }
+dependencies { 'rsg-core', 'oxmysql' }
