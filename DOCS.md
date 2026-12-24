@@ -53,6 +53,8 @@ Police and ambulance on duty (`FreeJobs`) never pay, may come in when the club i
 
 **Music**: every club has a DJ station of its own, with the id `club_<key>`. When nobody is at the decks, the booked DJ's mixes play, or any club mix of the game (`House`). A song a player puts on replaces that music at once. Club stations are not in `/dj`.
 
+**Big screens**: they show the video of the song a player puts on, or its title when it has no picture. With the game's own mixes or without music they show the club films of the game, which fit the booked DJ, the light rig and the name of the club. `Config.Clubs.Screens` is `'new'` (the game's later screens), `'old'` (its first ones) or `false` (blank). Players who switch videos off in `/music` always see the game's films.
+
 **Money in the ledger**: `shop:nightclub` (bought), `service:nightclub_upgrade`, `service:nightclub_entry`, `service:nightclub_drink`, `business:nightclub` (from the safe), `job:nightclub` (posters), `refund:nightclub` (sold back). Prices follow rsg-economy; the tax of a drink does not reach the safe.
 
 When a character is deleted, their club is for sale again.
@@ -210,6 +212,7 @@ None of this has been confirmed in the game yet.
 - The four places: whether the DJ stands behind the decks, whether the game's own music there stops, and how far the speakers reach.
 - Use decks that are already here: whether the arrows show and the booth snaps to the decks.
 - Nightclubs: the ten doormen (on the ground, not in a wall, looking at the street) and the manager in the office, the ten doors, the spot inside the door, the desk and safe upstairs, both bars, where the barmen, the doorman and the troublemaker stand, whether the booked DJs stand behind the decks and move well, signs, interiors, light sets and dry ice, the posters on the buildings, and that the interior looks normal again afterwards.
+- Big screens in the nightclubs: whether the game's films show with every light rig and sign, whether a YouTube video fills the screens the right way round, and which of `'new'` and `'old'` looks best.
 - Free camera keys, sound behind walls, the blip, and frames per second with a full stage.
 
 ## Support

@@ -176,6 +176,7 @@ local function sets(looks, security)
     for _, name in ipairs({ 'bar_content', 'booze_01', 'booze_02', 'booze_03' }) do out['Int01_ba_' .. name] = true end
     for _, name in ipairs({ 'Worklamps', 'Clutter', 'deliverytruck', 'lightgrid_01' }) do out['Int01_ba_' .. name] = false end
     out.light_rigs_off = false
+    out.Int01_ba_Screen, out.int01_ba_lights_screen = false, C.Screens == 'old' -- the older big screens: without and with a light rig
     return out
 end
 local function dress(want)
@@ -457,6 +458,7 @@ local function reset()
     for name in pairs(zones) do drop(name) end
     for name in pairs(peds) do remove(name) end
     undress()
+    W.clubScreens()
     if W.page() == 'club' or W.page() == 'dj' then W.close() end
 end
 
@@ -480,6 +482,7 @@ RegisterNetEvent('rsg-nightclubs:client:clubEnter', function(s)
     if not here then moving = false return end -- sent out again meanwhile
     W.world = Clubs[s.club].world
     wear()
+    W.clubScreens(here)
     addZones()
     moving = false
     fade(false)
@@ -512,7 +515,7 @@ end)
 RegisterNetEvent('rsg-nightclubs:client:clubScene', function(s)
     if not here or here.club ~= s.club then return end
     sceneSet(s)
-    if not moving then wear() end
+    if not moving then wear() W.clubScreens(here) end
 end)
 RegisterNetEvent('rsg-nightclubs:client:clubLabel', function(id, label) if W.stations[id] then W.stations[id].label = label W.changed(id) end end)
 

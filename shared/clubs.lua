@@ -13,6 +13,7 @@ Config.Clubs = {
     -- NPCs to target: a doorman at every club (buy, go in, posters) and a manager in the office (the owner's page). false for none:
     -- then the door itself, the desk and the safe are the only places to target.
     Npc = { Door = 's_m_m_bouncer_01', Office = 'ig_tonyprince', Range = 60.0 }, -- Range: metres at which a doorman appears
+    Screens = 'new',         -- the big screens: 'new' for the later LED screens of the game, 'old' for its first ones, false to leave them blank
     FreeJobs = { police = true, ambulance = true }, -- never pay at the door and may come in when it is closed
     MaxFee = 250,            -- most an owner can ask at the door
 

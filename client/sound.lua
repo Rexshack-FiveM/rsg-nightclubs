@@ -87,7 +87,7 @@ function W.hasScreens(id)
     local s = W.stations[id]
     if not s then return false end
     if s.screens == nil then
-        s.screens = false
+        s.screens = s.world ~= nil and Config.Clubs.Screens and true or false -- the clubs have screens of their own, see client/screens.lua
         for _, p in ipairs(s.parts) do if p.kind == 'screen' or p.kind == 'tv' then s.screens = true end end
     end
     return s.screens

@@ -15,6 +15,7 @@ Staff can also build a stage in the game with a booth, speakers, screens, lights
 - **Looks**: name and sign, interior, lights and their colours, DJ booth, dry ice.
 - **Upgrades**: equipment (more income), staff training (popularity falls more slowly), security (fewer troublemakers).
 - **Team**: hire people who are in the club, as manager, DJ or bouncer.
+- **Big screens**: they show the DJ's video, or the game's own club films.
 - **Posters**: the team puts up posters at five other nightclubs for popularity. Staff are paid for it from the safe.
 - **Trouble**: while somebody of the team is inside, a customer makes trouble now and then. Go there and throw them out.
 - **Guests** pay at the door, dance, order drinks at two bars and hear the DJ. The crowd is as big as the club is popular.
