@@ -218,6 +218,9 @@ None of this has been confirmed in the game yet.
 ## 1.5.3
 Server exports for rsg-admin: `GetTaken()` lists what has an owner, `TakeBack(key, owner)` takes it back without paying anything (only when `owner` still has it).
 
+## 1.5.4: fixes
+The money of a sale or a refund is no longer lost when the owner leaves the server at that moment. Needs rsg-core 2.24.0.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store

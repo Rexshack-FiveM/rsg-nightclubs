@@ -65,6 +65,9 @@ Stations, playlists and "Played a lot" stay, because the database tables keep th
 Uses the shared webhook system of rsg-core, channel `dj`. Set `set rsg_webhook_dj "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
 Logged: stations made, changed or removed (`Config.LogEdit`), who takes and leaves the decks (`Config.LogDecks`), every song with its link (`Config.LogSongs`) `/djstop` (`Config.LogStop`), and nightclubs (`Config.LogClubs`): bought, sold, opened, closed, money taken out, team, DJs, changes, posters, players thrown out, taken back by staff.
 
+## 1.5.4: fixes
+The money of a sale or a refund is no longer lost when the owner leaves the server at that moment. Needs rsg-core 2.24.0.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store

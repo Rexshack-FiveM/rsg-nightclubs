@@ -249,7 +249,7 @@ DJ.callback('club_buy', function(src, key, seen)
     local ok, done = pcall(MySQL.update.await, 'INSERT IGNORE INTO rsg_nightclubs (club, owner, owner_name, price, popularity, data) VALUES (?, ?, ?, ?, ?, ?)', { key, cid, name, cost, T.Popularity, '{}' })
     buying[key], buying[cid] = nil, nil
     if not ok or done ~= 1 then
-        core:AddMoney(src, 'bank', cost, 'refund:nightclub')
+        core:PayCharacter(cid, 'bank', cost, 'refund:nightclub')
         return fail('err_generic')
     end
     owned[key] = record({ club = key, owner = cid, owner_name = name, price = cost, popularity = T.Popularity, open = 1 })
@@ -349,7 +349,7 @@ office('club_fee', BOSS, function(src, c, key, _, amount)
     save(c)
     return view(src, key, 'saved')
 end)
-office('club_withdraw', OWNER, function(src, c, key, d, amount)
+office('club_withdraw', OWNER, function(src, c, key, _, amount)
     amount = whole(amount, 1, T.SafeSize)
     if not amount then return fail('err_amount') end
     if c.safe < amount then return fail('err_safe') end
@@ -469,8 +469,8 @@ office('club_sell', OWNER, function(src, c, key)
     local ok = release(key)
     buying[key] = nil
     if not ok then c.safe = c.safe + safe return fail('err_generic') end
-    if back > 0 then core:AddMoney(src, 'bank', back, 'refund:nightclub') end
-    if safe > 0 then core:AddMoney(src, 'bank', safe, 'business:nightclub') end
+    if back > 0 then core:PayCharacter(c.owner, 'bank', back, 'refund:nightclub') end
+    if safe > 0 then core:PayCharacter(c.owner, 'bank', safe, 'business:nightclub') end
     log('club_sold', src, 'Nightclub sold', 'alert', key, { { name = 'Returned', value = '$' .. back }, { name = 'Safe', value = '$' .. safe } })
     DJ.notify(src, 'club_sold', 'success', back + safe)
     return { ok = true, closed = true }
