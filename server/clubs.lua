@@ -63,7 +63,7 @@ local function mapFor(src)
     local cid, out = core:GetCitizenId(src), {}
     for _, key in ipairs(C.Enabled and Clubs.order or {}) do
         local c = owned[key]
-        out[key] = c and { label = sign(c), open = c.open, dj = booked(c), role = role(c, cid) } or false
+        out[key] = c and { label = sign(c), owner = c.owner_name, open = c.open, dj = booked(c), role = role(c, cid) } or false
     end
     return out
 end

@@ -68,6 +68,9 @@ Logged: stations made, changed or removed (`Config.LogEdit`), who takes and leav
 ## 1.5.4: fixes
 The money of a sale or a refund is no longer lost when the owner leaves the server at that moment. Needs rsg-core 2.24.0.
 
+## 1.6.0: the owner on the map
+The icon on the map shows who owns the business: the name on the sign, then the owner. It changes for everybody online as soon as it is bought, sold or taken back. `BlipOwner` in `Config.Clubs` sets how it is written; `false` leaves the owner out.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store

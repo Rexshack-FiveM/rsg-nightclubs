@@ -10,6 +10,7 @@ Config.Clubs = {
     LeaveCommand = 'clubleave',     -- everybody: out of the club, when the door does not work
     LeaveSeconds = 10,              -- how long to stand still for it away from the door
     Blip = { sprite = 614, scale = 0.75, mine = 5, forSale = 3, other = 27 }, -- false for none
+    BlipOwner = '%s (%s)', -- name on the map once it has an owner: the club, then the owner. false leaves the owner out
     -- NPCs to target: a doorman at every club (buy, go in, posters) and a manager in the office (the owner's page). false for none:
     -- then the door itself, the desk and the safe are the only places to target.
     Npc = { Door = 's_m_m_bouncer_01', Office = 'ig_tonyprince', Range = 60.0 }, -- Range: metres at which a doorman appears

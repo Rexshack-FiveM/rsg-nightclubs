@@ -3,7 +3,7 @@
 local C = Config.Clubs
 if not C.Enabled then return end
 local GENERIC = { ok = false, err = 'err_generic' }
-local clubs = {}        -- [club] = { label, open, dj, role }, or false when it is for sale
+local clubs = {}        -- [club] = { label, owner, open, dj, role }, or false when it is for sale
 local blips, doors = {}, {}
 local here              -- the club this player is in: what the server sent as the scene
 local last, moving      -- the club whose door leads back; true while the player is being moved
@@ -44,6 +44,10 @@ local function ipl(name, on)
     if on == (IsIplActive(name) and true or false) then return end
     if on then RequestIpl(name) else RemoveIpl(name) end
 end
+-- The name on the map of a club with an owner.
+local function named(label, owner)
+    return C.BlipOwner and owner and C.BlipOwner:format(label, (owner:gsub('~', ''))) or label
+end
 local function street()
     for _, key in ipairs(Clubs.order) do
         local club, c = Clubs[key], clubs[key]
@@ -59,7 +63,7 @@ local function street()
             SetBlipColour(b, not c and C.Blip.forSale or c.role and C.Blip.mine or C.Blip.other)
             SetBlipAsShortRange(b, true)
             BeginTextCommandSetBlipName('STRING')
-            AddTextComponentSubstringPlayerName(c and c.label or L('club_for_sale'))
+            AddTextComponentSubstringPlayerName(c and named(c.label, c.owner) or L('club_for_sale'))
             EndTextCommandSetBlipName(b)
             blips[key] = b
         end
